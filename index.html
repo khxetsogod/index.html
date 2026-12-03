@@ -5,21 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="theme-color" content="#050507" />
-  <title>GPS UDONSING // GPS SPEEDOMETER</title>
+  <meta name="theme-color" content="#050508" />
+  <title>RGB RACING // GPS SPEEDOMETER</title>
   <style>
     :root {
-      --bg: #050507;
-      --card: #0e0e13;
-      --card-2: #16161f;
-      --line: rgba(255, 255, 255, 0.09);
-      --crimson: #ff0f38;
-      --crimson-dim: rgba(255, 15, 56, 0.22);
-      --crimson-glow: rgba(255, 15, 56, 0.65);
-      --orange: #ff6a00;
-      --green: #00f57a;
-      --text: #f8fafc;
-      --muted: #94a3b8;
+      --bg: #050508;
+      --card: #0c0c12;
+      --card-2: #14141e;
+      --text: #ffffff;
+      --muted: #a1a1aa;
+      --spin-speed: 4s;
     }
 
     * {
@@ -28,16 +23,24 @@
       user-select: none;
     }
 
-    @keyframes redlinePulse {
-      0%, 100% {
-        box-shadow:
-          0 0 28px rgba(255, 15, 56, 0.45),
-          inset 0 0 24px rgba(255, 15, 56, 0.18);
+    @property --angle {
+      syntax: "<angle>";
+      initial-value: 0deg;
+      inherits: false;
+    }
+
+    @keyframes spinRgb {
+      to {
+        --angle: 360deg;
       }
-      50% {
-        box-shadow:
-          0 0 55px rgba(255, 15, 56, 0.9),
-          inset 0 0 36px rgba(255, 15, 56, 0.35);
+    }
+
+    @keyframes flowRainbow {
+      0% {
+        background-position: 0% 50%;
+      }
+      100% {
+        background-position: 200% 50%;
       }
     }
 
@@ -45,14 +48,9 @@
       margin: 0;
       min-height: 100dvh;
       background:
-        radial-gradient(circle at 50% 28%, rgba(255, 15, 56, 0.22), transparent 52%),
-        repeating-linear-gradient(
-          -45deg,
-          rgba(255, 15, 56, 0.035) 0px,
-          rgba(255, 15, 56, 0.035) 2px,
-          transparent 2px,
-          transparent 12px
-        ),
+        radial-gradient(circle at 50% 25%, rgba(168, 85, 247, 0.16), transparent 55%),
+        radial-gradient(circle at 20% 80%, rgba(6, 182, 212, 0.12), transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(244, 63, 94, 0.12), transparent 50%),
         var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -68,28 +66,34 @@
       transform: scaleX(-1);
     }
 
+    .rainbow-text {
+      background: linear-gradient(90deg, #ff0055, #ff8800, #ffee00, #00ff88, #00ccff, #aa00ff, #ff0055);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: flowRainbow 3s linear infinite;
+    }
+
     .topbar {
+      position: relative;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      background: linear-gradient(90deg, rgba(255, 15, 56, 0.18), rgba(14, 14, 19, 0.95) 45%);
-      border: 1px solid rgba(255, 15, 56, 0.35);
-      clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
-      padding: 11px 18px;
+      background: rgba(12, 12, 18, 0.92);
+      border-radius: 16px;
+      padding: 11px 16px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.65);
     }
 
     .logo {
       font-weight: 900;
       font-style: italic;
       letter-spacing: 2px;
-      font-size: 14px;
+      font-size: 15px;
       text-transform: uppercase;
-    }
-
-    .logo em {
-      color: var(--crimson);
-      font-style: italic;
     }
 
     .status-badge {
@@ -100,16 +104,16 @@
       font-weight: 800;
       letter-spacing: 0.8px;
       padding: 5px 10px;
-      border-radius: 6px;
-      background: rgba(255, 15, 56, 0.16);
-      color: #ff6b85;
-      border: 1px solid rgba(255, 15, 56, 0.45);
+      border-radius: 999px;
+      background: rgba(255, 0, 85, 0.15);
+      color: #ff6b9d;
+      border: 1px solid rgba(255, 0, 85, 0.4);
     }
 
     .status-badge.locked {
-      background: rgba(0, 245, 122, 0.14);
-      color: var(--green);
-      border-color: rgba(0, 245, 122, 0.4);
+      background: rgba(0, 255, 136, 0.14);
+      color: #00ff88;
+      border-color: rgba(0, 255, 136, 0.45);
     }
 
     .led {
@@ -120,53 +124,65 @@
       box-shadow: 0 0 8px currentColor;
     }
 
-    .cluster-wrap {
+    /* กรอบหน้าปัดไฟรุ้งหมุนวน */
+    .rgb-shell {
       position: relative;
-      background: linear-gradient(165deg, #161620 0%, #09090d 65%, #12070b 100%);
-      border: 1px solid rgba(255, 15, 56, 0.4);
-      clip-path: polygon(22px 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%, 0 22px);
-      padding: 20px 16px 24px;
+      border-radius: 28px;
+      padding: 3px;
+      background: conic-gradient(
+        from var(--angle),
+        #ff0055,
+        #ff7700,
+        #ffee00,
+        #00ff88,
+        #00ccff,
+        #8800ff,
+        #ff0055
+      );
+      animation: spinRgb var(--spin-speed) linear infinite;
+      box-shadow:
+        0 0 32px rgba(168, 85, 247, 0.35),
+        0 0 60px rgba(0, 204, 255, 0.18);
+    }
+
+    .rgb-shell.paused {
+      animation-play-state: paused;
+    }
+
+    .cluster-inner {
+      background: radial-gradient(circle at 50% 35%, #161624 0%, #09090e 78%);
+      border-radius: 25px;
+      padding: 22px 16px 26px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.85);
-    }
-
-    .cluster-wrap.redline {
-      animation: redlinePulse 0.45s infinite;
-      border-color: var(--crimson);
     }
 
     .shift-bar {
       width: 100%;
       max-width: 380px;
       height: 12px;
-      background: rgba(255, 255, 255, 0.06);
-      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.07);
+      border-radius: 999px;
       padding: 2px;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      margin-bottom: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      margin-bottom: 16px;
+      overflow: hidden;
     }
 
     .shift-fill {
       height: 100%;
       width: 0%;
-      border-radius: 2px;
-      background: linear-gradient(90deg, var(--green) 0%, #ffe600 45%, var(--orange) 72%, var(--crimson) 100%);
-      box-shadow: 0 0 18px var(--crimson-glow);
+      border-radius: 999px;
+      background: linear-gradient(90deg, #00ff88, #00ccff, #aa00ff, #ff0055, #ffee00);
+      background-size: 200% auto;
+      animation: flowRainbow 1.8s linear infinite;
+      box-shadow: 0 0 16px rgba(0, 204, 255, 0.7);
       transition: width 0.1s linear;
     }
 
-    .speed-box {
-      position: relative;
-      display: flex;
-      align-items: baseline;
-      justify-content: center;
-      width: 100%;
-    }
-
     .speed-value {
-      font-size: clamp(94px, 29vw, 154px);
+      font-size: clamp(96px, 30vw, 158px);
       font-weight: 900;
       font-style: italic;
       line-height: 0.92;
@@ -174,27 +190,30 @@
       font-variant-numeric: tabular-nums;
       color: #ffffff;
       text-shadow:
-        0 0 24px rgba(255, 15, 56, 0.55),
-        0 0 50px rgba(255, 15, 56, 0.25),
-        0 8px 20px #000;
+        0 0 18px rgba(0, 204, 255, 0.65),
+        0 0 38px rgba(170, 0, 255, 0.5),
+        0 0 60px rgba(255, 0, 85, 0.35);
     }
 
     .meta-strip {
-      margin-top: 10px;
+      margin-top: 12px;
       display: flex;
       align-items: center;
       gap: 10px;
     }
 
     .unit-tag {
-      background: var(--crimson);
+      background: linear-gradient(90deg, #ff0055, #aa00ff, #00ccff);
+      background-size: 200% auto;
+      animation: flowRainbow 2.5s linear infinite;
       color: #fff;
       font-size: 12px;
       font-weight: 900;
       font-style: italic;
       letter-spacing: 2px;
-      padding: 4px 12px;
-      clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+      padding: 4px 14px;
+      border-radius: 999px;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
     }
 
     .gps-acc {
@@ -211,12 +230,25 @@
     }
 
     .box {
+      position: relative;
       background: var(--card);
-      border: 1px solid var(--line);
-      border-top: 2px solid var(--crimson);
-      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
       padding: 11px 8px;
       text-align: center;
+      overflow: hidden;
+    }
+
+    .box::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, #ff0055, #ffee00, #00ff88, #00ccff, #aa00ff, #ff0055);
+      background-size: 200% auto;
+      animation: flowRainbow 2.5s linear infinite;
     }
 
     .box-title {
@@ -237,7 +269,7 @@
     .box-unit {
       font-size: 10px;
       font-weight: 800;
-      color: #ff6b85;
+      color: #38bdf8;
       letter-spacing: 1px;
     }
 
@@ -248,7 +280,7 @@
     }
 
     button {
-      border: 1px solid var(--line);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       background: var(--card-2);
       color: var(--text);
       font-family: inherit;
@@ -257,47 +289,50 @@
       font-style: italic;
       letter-spacing: 1px;
       padding: 13px 10px;
-      border-radius: 12px;
+      border-radius: 14px;
       cursor: pointer;
       text-transform: uppercase;
-      transition: transform 0.08s ease, border-color 0.2s ease, background 0.2s ease;
+      transition: transform 0.08s ease, box-shadow 0.2s ease;
     }
 
     button:active {
       transform: scale(0.96);
     }
 
-    .btn-boost {
-      background: linear-gradient(135deg, #ff0f38 0%, #99001b 100%);
-      border-color: rgba(255, 120, 145, 0.55);
-      box-shadow: 0 6px 22px rgba(255, 15, 56, 0.35);
+    .btn-rgb {
+      background: linear-gradient(90deg, #ff0055, #aa00ff, #00ccff, #00ff88, #ff0055);
+      background-size: 300% auto;
+      animation: flowRainbow 3s linear infinite;
+      border: none;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+      box-shadow: 0 6px 22px rgba(170, 0, 255, 0.35);
     }
 
     .btn-on {
-      border-color: var(--crimson);
-      box-shadow: 0 0 0 1px var(--crimson), 0 0 18px rgba(255, 15, 56, 0.35);
+      border-color: #00ccff;
+      box-shadow: 0 0 0 1px #00ccff, 0 0 16px rgba(0, 204, 255, 0.35);
     }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <div class="logo">REDLINE<em>//</em>XTRM</div>
+    <div class="logo rainbow-text">CHROMA // RGB</div>
     <div id="gpsBadge" class="status-badge">
       <span class="led"></span>
       <span id="gpsLabel">NO GPS</span>
     </div>
   </header>
 
-  <main id="clusterBox" class="cluster-wrap">
-    <div class="shift-bar">
-      <div id="shiftFill" class="shift-fill"></div>
-    </div>
-    <div class="speed-box">
+  <main id="rgbShell" class="rgb-shell">
+    <div class="cluster-inner">
+      <div class="shift-bar">
+        <div id="shiftFill" class="shift-fill"></div>
+      </div>
       <div id="speedVal" class="speed-value">0</div>
-    </div>
-    <div class="meta-strip">
-      <span id="unitTag" class="unit-tag">KM/H</span>
-      <span id="gpsAcc" class="gps-acc">ACC --m</span>
+      <div class="meta-strip">
+        <span id="unitTag" class="unit-tag">KM/H</span>
+        <span id="gpsAcc" class="gps-acc">ACC --m</span>
+      </div>
     </div>
   </main>
 
@@ -320,18 +355,18 @@
   </section>
 
   <section class="actions">
-    <button id="boostBtn" class="btn-boost" type="button">BOOST DEMO</button>
-    <button id="unitBtn" type="button">KM/H ↔ MPH</button>
+    <button id="boostBtn" class="btn-rgb" type="button">BOOST DEMO</button>
+    <button id="rgbModeBtn" type="button">RGB: AUTO SPEED</button>
     <button id="hudBtn" type="button">HUD MIRROR</button>
     <button id="resetBtn" type="button">RESET RUN</button>
   </section>
 
   <script>
-    let isMph = false;
     let demoActive = false;
     let demoLoop = null;
     let simSpeed = 0;
-    let simAccel = 8;
+    let simAccel = 9;
+    let rgbMode = 0; // 0 = Auto Speed, 1 = Hyper Spin, 2 = Static Glow
 
     let topSpeedKmh = 0;
     let totalKm = 0;
@@ -339,25 +374,19 @@
     let runStart = Date.now();
     let wakeLock = null;
 
-    const clusterBox = document.getElementById("clusterBox");
+    const rgbShell = document.getElementById("rgbShell");
     const speedVal = document.getElementById("speedVal");
     const topVal = document.getElementById("topVal");
     const distVal = document.getElementById("distVal");
     const timeVal = document.getElementById("timeVal");
-    const unitTag = document.getElementById("unitTag");
-    const topUnit = document.getElementById("topUnit");
     const gpsAcc = document.getElementById("gpsAcc");
     const shiftFill = document.getElementById("shiftFill");
     const gpsBadge = document.getElementById("gpsBadge");
     const gpsLabel = document.getElementById("gpsLabel");
     const boostBtn = document.getElementById("boostBtn");
-    const unitBtn = document.getElementById("unitBtn");
+    const rgbModeBtn = document.getElementById("rgbModeBtn");
     const hudBtn = document.getElementById("hudBtn");
     const resetBtn = document.getElementById("resetBtn");
-
-    function convertSpeed(kmh) {
-      return isMph ? kmh * 0.621371 : kmh;
-    }
 
     function calcDistKm(lat1, lon1, lat2, lon2) {
       const r = 6371;
@@ -371,18 +400,32 @@
       return r * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
     }
 
+    function applyRgbSpeed(kmh) {
+      if (rgbMode === 2) {
+        rgbShell.classList.add("paused");
+        return;
+      }
+      rgbShell.classList.remove("paused");
+      if (rgbMode === 1) {
+        document.documentElement.style.setProperty("--spin-speed", "1.1s");
+      } else {
+        const sec = Math.max(0.8, 4.5 - (kmh / 160) * 3.7);
+        document.documentElement.style.setProperty("--spin-speed", sec.toFixed(2) + "s");
+      }
+    }
+
     function updateCluster(kmh) {
       const clean = Math.max(0, kmh);
       if (clean > topSpeedKmh) topSpeedKmh = clean;
 
-      speedVal.textContent = Math.round(convertSpeed(clean));
-      topVal.textContent = Math.round(convertSpeed(topSpeedKmh));
+      speedVal.textContent = Math.round(clean);
+      topVal.textContent = Math.round(topSpeedKmh);
       distVal.textContent = totalKm.toFixed(2);
 
       const barPct = Math.min(100, (clean / 180) * 100);
       shiftFill.style.width = barPct + "%";
 
-      clusterBox.classList.toggle("redline", clean >= 120);
+      applyRgbSpeed(clean);
     }
 
     async function keepScreenAwake() {
@@ -442,7 +485,7 @@
 
       if (demoActive) {
         gpsBadge.classList.add("locked");
-        gpsLabel.textContent = "BOOST SIM";
+        gpsLabel.textContent = "RGB BOOST";
         simAccel = 9;
         demoLoop = setInterval(() => {
           simSpeed += simAccel;
@@ -464,11 +507,11 @@
       }
     });
 
-    unitBtn.addEventListener("click", () => {
-      isMph = !isMph;
-      unitTag.textContent = isMph ? "MPH" : "KM/H";
-      topUnit.textContent = isMph ? "MPH" : "KM/H";
-      updateCluster(demoActive ? simSpeed : 0);
+    rgbModeBtn.addEventListener("click", () => {
+      rgbMode = (rgbMode + 1) % 3;
+      const labels = ["RGB: AUTO SPEED", "RGB: HYPER SPIN", "RGB: FREEZE"];
+      rgbModeBtn.textContent = labels[rgbMode];
+      applyRgbSpeed(demoActive ? simSpeed : 0);
     });
 
     hudBtn.addEventListener("click", () => {
