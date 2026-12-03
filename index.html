@@ -5,18 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="theme-color" content="#09090b" />
-  <title>APEX // GPS SPEEDOMETER</title>
+  <meta name="theme-color" content="#050507" />
+  <title>GPS UDONSING // GPS SPEEDOMETER</title>
   <style>
     :root {
-      --bg: #09090b;
-      --panel: #111115;
-      --panel-2: #18181f;
-      --line: rgba(255, 255, 255, 0.08);
-      --red: #ff1e42;
-      --red-glow: rgba(255, 30, 66, 0.45);
-      --amber: #ff7a00;
-      --white: #f8fafc;
+      --bg: #050507;
+      --card: #0e0e13;
+      --card-2: #16161f;
+      --line: rgba(255, 255, 255, 0.09);
+      --crimson: #ff0f38;
+      --crimson-dim: rgba(255, 15, 56, 0.22);
+      --crimson-glow: rgba(255, 15, 56, 0.65);
+      --orange: #ff6a00;
+      --green: #00f57a;
+      --text: #f8fafc;
       --muted: #94a3b8;
     }
 
@@ -26,26 +28,40 @@
       user-select: none;
     }
 
+    @keyframes redlinePulse {
+      0%, 100% {
+        box-shadow:
+          0 0 28px rgba(255, 15, 56, 0.45),
+          inset 0 0 24px rgba(255, 15, 56, 0.18);
+      }
+      50% {
+        box-shadow:
+          0 0 55px rgba(255, 15, 56, 0.9),
+          inset 0 0 36px rgba(255, 15, 56, 0.35);
+      }
+    }
+
     body {
       margin: 0;
       min-height: 100dvh;
       background:
-        radial-gradient(circle at 50% 18%, rgba(255, 30, 66, 0.16), transparent 55%),
+        radial-gradient(circle at 50% 28%, rgba(255, 15, 56, 0.22), transparent 52%),
         repeating-linear-gradient(
           -45deg,
-          rgba(255, 255, 255, 0.015) 0px,
-          rgba(255, 255, 255, 0.015) 2px,
+          rgba(255, 15, 56, 0.035) 0px,
+          rgba(255, 15, 56, 0.035) 2px,
           transparent 2px,
-          transparent 10px
+          transparent 12px
         ),
         var(--bg);
-      color: var(--white);
+      color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: max(14px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom));
-      transition: transform 0.25s ease;
+      gap: 12px;
+      padding: max(12px, env(safe-area-inset-top)) 14px max(16px, env(safe-area-inset-bottom));
+      transition: transform 0.22s ease;
     }
 
     body.hud-mode {
@@ -57,48 +73,46 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      background: rgba(17, 17, 21, 0.9);
-      border: 1px solid var(--line);
-      border-left: 4px solid var(--red);
-      border-radius: 14px;
-      padding: 10px 14px;
-      backdrop-filter: blur(12px);
+      background: linear-gradient(90deg, rgba(255, 15, 56, 0.18), rgba(14, 14, 19, 0.95) 45%);
+      border: 1px solid rgba(255, 15, 56, 0.35);
+      clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+      padding: 11px 18px;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
+    .logo {
       font-weight: 900;
       font-style: italic;
-      letter-spacing: 1.5px;
+      letter-spacing: 2px;
       font-size: 14px;
+      text-transform: uppercase;
     }
 
-    .brand span {
-      color: var(--red);
+    .logo em {
+      color: var(--crimson);
+      font-style: italic;
     }
 
-    .gps-pill {
+    .status-badge {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-size: 12px;
-      font-weight: 700;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
       padding: 5px 10px;
-      border-radius: 999px;
-      background: rgba(255, 30, 66, 0.14);
-      color: #ff6b81;
-      border: 1px solid rgba(255, 30, 66, 0.35);
+      border-radius: 6px;
+      background: rgba(255, 15, 56, 0.16);
+      color: #ff6b85;
+      border: 1px solid rgba(255, 15, 56, 0.45);
     }
 
-    .gps-pill.active {
-      background: rgba(34, 197, 94, 0.15);
-      color: #4ade80;
-      border-color: rgba(34, 197, 94, 0.35);
+    .status-badge.locked {
+      background: rgba(0, 245, 122, 0.14);
+      color: var(--green);
+      border-color: rgba(0, 245, 122, 0.4);
     }
 
-    .dot {
+    .led {
       width: 7px;
       height: 7px;
       border-radius: 50%;
@@ -106,271 +120,272 @@
       box-shadow: 0 0 8px currentColor;
     }
 
-    .cluster {
+    .cluster-wrap {
       position: relative;
+      background: linear-gradient(165deg, #161620 0%, #09090d 65%, #12070b 100%);
+      border: 1px solid rgba(255, 15, 56, 0.4);
+      clip-path: polygon(22px 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%, 0 22px);
+      padding: 20px 16px 24px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      margin: 12px 0;
-      padding: 26px 16px;
-      border-radius: 26px;
-      background: linear-gradient(180deg, rgba(24, 24, 31, 0.95) 0%, rgba(12, 12, 16, 0.98) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      box-shadow:
-        0 20px 50px rgba(0, 0, 0, 0.7),
-        inset 0 1px 0 rgba(255, 255, 255, 0.08),
-        0 0 35px rgba(255, 30, 66, 0.12);
-      overflow: hidden;
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.85);
     }
 
-    .cluster::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 12%;
-      right: 12%;
-      height: 3px;
-      background: linear-gradient(90deg, transparent, var(--red), var(--amber), var(--red), transparent);
-      box-shadow: 0 0 16px var(--red-glow);
+    .cluster-wrap.redline {
+      animation: redlinePulse 0.45s infinite;
+      border-color: var(--crimson);
     }
 
-    .rev-bar {
+    .shift-bar {
       width: 100%;
-      max-width: 360px;
-      height: 10px;
+      max-width: 380px;
+      height: 12px;
       background: rgba(255, 255, 255, 0.06);
-      border-radius: 999px;
-      overflow: hidden;
-      margin-bottom: 18px;
-      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 4px;
+      padding: 2px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 14px;
     }
 
-    .rev-fill {
+    .shift-fill {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, #ef4444, #ff1e42 65%, #ff9500);
-      box-shadow: 0 0 16px var(--red-glow);
-      transition: width 0.15s ease-out;
+      border-radius: 2px;
+      background: linear-gradient(90deg, var(--green) 0%, #ffe600 45%, var(--orange) 72%, var(--crimson) 100%);
+      box-shadow: 0 0 18px var(--crimson-glow);
+      transition: width 0.1s linear;
     }
 
-    .speed-num {
-      font-size: clamp(86px, 26vw, 142px);
+    .speed-box {
+      position: relative;
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .speed-value {
+      font-size: clamp(94px, 29vw, 154px);
       font-weight: 900;
       font-style: italic;
-      line-height: 0.95;
-      letter-spacing: -4px;
+      line-height: 0.92;
+      letter-spacing: -5px;
       font-variant-numeric: tabular-nums;
+      color: #ffffff;
       text-shadow:
-        0 0 28px rgba(255, 30, 66, 0.35),
-        0 6px 20px rgba(0, 0, 0, 0.9);
+        0 0 24px rgba(255, 15, 56, 0.55),
+        0 0 50px rgba(255, 15, 56, 0.25),
+        0 8px 20px #000;
     }
 
-    .unit-row {
-      margin-top: 8px;
+    .meta-strip {
+      margin-top: 10px;
       display: flex;
       align-items: center;
       gap: 10px;
     }
 
-    .unit-badge {
-      font-size: 13px;
-      font-weight: 800;
-      letter-spacing: 2.5px;
-      text-transform: uppercase;
-      color: var(--red);
-      background: rgba(255, 30, 66, 0.12);
-      border: 1px solid rgba(255, 30, 66, 0.35);
+    .unit-tag {
+      background: var(--crimson);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 900;
+      font-style: italic;
+      letter-spacing: 2px;
       padding: 4px 12px;
-      border-radius: 8px;
+      clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
     }
 
-    .acc-text {
+    .gps-acc {
       font-size: 12px;
+      font-weight: 700;
       color: var(--muted);
       font-variant-numeric: tabular-nums;
     }
 
-    .stats {
+    .grid-3 {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 12px;
+      gap: 8px;
     }
 
-    .stat-card {
-      background: var(--panel);
+    .box {
+      background: var(--card);
       border: 1px solid var(--line);
-      border-bottom: 3px solid rgba(255, 30, 66, 0.55);
-      border-radius: 16px;
-      padding: 12px 10px;
+      border-top: 2px solid var(--crimson);
+      border-radius: 12px;
+      padding: 11px 8px;
       text-align: center;
     }
 
-    .stat-label {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 1px;
+    .box-title {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
       color: var(--muted);
-      text-transform: uppercase;
     }
 
-    .stat-val {
-      margin-top: 4px;
+    .box-num {
+      margin-top: 3px;
       font-size: 20px;
       font-weight: 900;
       font-style: italic;
       font-variant-numeric: tabular-nums;
-      color: var(--white);
     }
 
-    .stat-sub {
-      font-size: 11px;
-      color: #ff6b81;
-      font-weight: 700;
+    .box-unit {
+      font-size: 10px;
+      font-weight: 800;
+      color: #ff6b85;
+      letter-spacing: 1px;
     }
 
-    .controls {
+    .actions {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
+      gap: 8px;
     }
 
     button {
       border: 1px solid var(--line);
-      background: var(--panel-2);
-      color: var(--white);
+      background: var(--card-2);
+      color: var(--text);
       font-family: inherit;
-      font-size: 13px;
-      font-weight: 800;
-      letter-spacing: 0.6px;
-      padding: 13px 12px;
-      border-radius: 14px;
+      font-size: 12px;
+      font-weight: 900;
+      font-style: italic;
+      letter-spacing: 1px;
+      padding: 13px 10px;
+      border-radius: 12px;
       cursor: pointer;
-      transition: transform 0.1s ease, background 0.2s ease, border-color 0.2s ease;
+      text-transform: uppercase;
+      transition: transform 0.08s ease, border-color 0.2s ease, background 0.2s ease;
     }
 
     button:active {
-      transform: scale(0.97);
+      transform: scale(0.96);
     }
 
-    .btn-primary {
-      background: linear-gradient(135deg, #ff1e42, #b91c1c);
-      border-color: rgba(255, 107, 129, 0.5);
-      box-shadow: 0 8px 24px rgba(255, 30, 66, 0.3);
+    .btn-boost {
+      background: linear-gradient(135deg, #ff0f38 0%, #99001b 100%);
+      border-color: rgba(255, 120, 145, 0.55);
+      box-shadow: 0 6px 22px rgba(255, 15, 56, 0.35);
     }
 
-    .btn-active {
-      border-color: var(--red);
-      box-shadow: 0 0 0 1px var(--red), 0 0 18px rgba(255, 30, 66, 0.25);
+    .btn-on {
+      border-color: var(--crimson);
+      box-shadow: 0 0 0 1px var(--crimson), 0 0 18px rgba(255, 15, 56, 0.35);
     }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">APEX<span>//</span>RACING</div>
-    <div id="gpsStatus" class="gps-pill">
-      <span class="dot"></span>
-      <span id="gpsText">WAITING GPS</span>
+    <div class="logo">REDLINE<em>//</em>XTRM</div>
+    <div id="gpsBadge" class="status-badge">
+      <span class="led"></span>
+      <span id="gpsLabel">NO GPS</span>
     </div>
   </header>
 
-  <main class="cluster">
-    <div class="rev-bar">
-      <div id="revFill" class="rev-fill"></div>
+  <main id="clusterBox" class="cluster-wrap">
+    <div class="shift-bar">
+      <div id="shiftFill" class="shift-fill"></div>
     </div>
-    <div id="speedDisplay" class="speed-num">0</div>
-    <div class="unit-row">
-      <span id="unitBadge" class="unit-badge">KM/H</span>
-      <span id="accText" class="acc-text">ACC: -- m</span>
+    <div class="speed-box">
+      <div id="speedVal" class="speed-value">0</div>
+    </div>
+    <div class="meta-strip">
+      <span id="unitTag" class="unit-tag">KM/H</span>
+      <span id="gpsAcc" class="gps-acc">ACC --m</span>
     </div>
   </main>
 
-  <section class="stats">
-    <div class="stat-card">
-      <div class="stat-label">MAX SPEED</div>
-      <div id="maxDisplay" class="stat-val">0</div>
-      <div id="maxUnit" class="stat-sub">KM/H</div>
+  <section class="grid-3">
+    <div class="box">
+      <div class="box-title">TOP SPEED</div>
+      <div id="topVal" class="box-num">0</div>
+      <div id="topUnit" class="box-unit">KM/H</div>
     </div>
-    <div class="stat-card">
-      <div class="stat-label">DISTANCE</div>
-      <div id="distDisplay" class="stat-val">0.00</div>
-      <div class="stat-sub">KM</div>
+    <div class="box">
+      <div class="box-title">DISTANCE</div>
+      <div id="distVal" class="box-num">0.00</div>
+      <div class="box-unit">KM</div>
     </div>
-    <div class="stat-card">
-      <div class="stat-label">TIME</div>
-      <div id="timeDisplay" class="stat-val">00:00</div>
-      <div class="stat-sub">TRIP</div>
+    <div class="box">
+      <div class="box-title">RUN TIME</div>
+      <div id="timeVal" class="box-num">00:00</div>
+      <div class="box-unit">SEC</div>
     </div>
   </section>
 
-  <section class="controls">
-    <button id="demoBtn" class="btn-primary" type="button">DEMO TEST</button>
-    <button id="unitBtn" type="button">SWITCH MPH</button>
+  <section class="actions">
+    <button id="boostBtn" class="btn-boost" type="button">BOOST DEMO</button>
+    <button id="unitBtn" type="button">KM/H ↔ MPH</button>
     <button id="hudBtn" type="button">HUD MIRROR</button>
-    <button id="resetBtn" type="button">RESET TRIP</button>
+    <button id="resetBtn" type="button">RESET RUN</button>
   </section>
 
   <script>
-    let useMph = false;
-    let demoMode = false;
-    let demoTimer = null;
-    let demoSpeedKmh = 0;
-    let demoDir = 1;
+    let isMph = false;
+    let demoActive = false;
+    let demoLoop = null;
+    let simSpeed = 0;
+    let simAccel = 8;
 
-    let maxSpeedKmh = 0;
-    let distanceKm = 0;
-    let lastCoords = null;
-    let startTime = Date.now();
+    let topSpeedKmh = 0;
+    let totalKm = 0;
+    let prevPos = null;
+    let runStart = Date.now();
     let wakeLock = null;
 
-    const speedDisplay = document.getElementById("speedDisplay");
-    const maxDisplay = document.getElementById("maxDisplay");
-    const distDisplay = document.getElementById("distDisplay");
-    const timeDisplay = document.getElementById("timeDisplay");
-    const unitBadge = document.getElementById("unitBadge");
-    const maxUnit = document.getElementById("maxUnit");
-    const accText = document.getElementById("accText");
-    const revFill = document.getElementById("revFill");
-    const gpsStatus = document.getElementById("gpsStatus");
-    const gpsText = document.getElementById("gpsText");
-    const demoBtn = document.getElementById("demoBtn");
+    const clusterBox = document.getElementById("clusterBox");
+    const speedVal = document.getElementById("speedVal");
+    const topVal = document.getElementById("topVal");
+    const distVal = document.getElementById("distVal");
+    const timeVal = document.getElementById("timeVal");
+    const unitTag = document.getElementById("unitTag");
+    const topUnit = document.getElementById("topUnit");
+    const gpsAcc = document.getElementById("gpsAcc");
+    const shiftFill = document.getElementById("shiftFill");
+    const gpsBadge = document.getElementById("gpsBadge");
+    const gpsLabel = document.getElementById("gpsLabel");
+    const boostBtn = document.getElementById("boostBtn");
     const unitBtn = document.getElementById("unitBtn");
     const hudBtn = document.getElementById("hudBtn");
     const resetBtn = document.getElementById("resetBtn");
 
-    function toDisplaySpeed(kmh) {
-      return useMph ? kmh * 0.621371 : kmh;
+    function convertSpeed(kmh) {
+      return isMph ? kmh * 0.621371 : kmh;
     }
 
-    function haversineKm(lat1, lon1, lat2, lon2) {
-      const R = 6371;
+    function calcDistKm(lat1, lon1, lat2, lon2) {
+      const r = 6371;
       const dLat = ((lat2 - lat1) * Math.PI) / 180;
       const dLon = ((lon2 - lon1) * Math.PI) / 180;
-      const a =
+      const h =
         Math.sin(dLat / 2) ** 2 +
         Math.cos((lat1 * Math.PI) / 180) *
           Math.cos((lat2 * Math.PI) / 180) *
           Math.sin(dLon / 2) ** 2;
-      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return r * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
     }
 
-    function renderSpeed(kmh) {
-      const cleanKmh = Math.max(0, kmh);
-      if (cleanKmh > maxSpeedKmh) maxSpeedKmh = cleanKmh;
+    function updateCluster(kmh) {
+      const clean = Math.max(0, kmh);
+      if (clean > topSpeedKmh) topSpeedKmh = clean;
 
-      const shown = Math.round(toDisplaySpeed(cleanKmh));
-      const shownMax = Math.round(toDisplaySpeed(maxSpeedKmh));
+      speedVal.textContent = Math.round(convertSpeed(clean));
+      topVal.textContent = Math.round(convertSpeed(topSpeedKmh));
+      distVal.textContent = totalKm.toFixed(2);
 
-      speedDisplay.textContent = shown;
-      maxDisplay.textContent = shownMax;
-      distDisplay.textContent = distanceKm.toFixed(2);
+      const barPct = Math.min(100, (clean / 180) * 100);
+      shiftFill.style.width = barPct + "%";
 
-      const pct = Math.min(100, (cleanKmh / 160) * 100);
-      revFill.style.width = pct + "%";
+      clusterBox.classList.toggle("redline", clean >= 120);
     }
 
-    async function requestWakeLock() {
+    async function keepScreenAwake() {
       try {
         if ("wakeLock" in navigator) {
           wakeLock = await navigator.wakeLock.request("screen");
@@ -379,103 +394,98 @@
     }
 
     document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible") requestWakeLock();
+      if (document.visibilityState === "visible") keepScreenAwake();
     });
 
     setInterval(() => {
-      const sec = Math.floor((Date.now() - startTime) / 1000);
-      const m = String(Math.floor(sec / 60)).padStart(2, "0");
-      const s = String(sec % 60).padStart(2, "0");
-      timeDisplay.textContent = `${m}:${s}`;
+      const elapsed = Math.floor((Date.now() - runStart) / 1000);
+      const mins = String(Math.floor(elapsed / 60)).padStart(2, "0");
+      const secs = String(elapsed % 60).padStart(2, "0");
+      timeVal.textContent = `${mins}:${secs}`;
     }, 1000);
 
     if ("geolocation" in navigator) {
       navigator.geolocation.watchPosition(
         (pos) => {
-          if (demoMode) return;
-          gpsStatus.classList.add("active");
-          gpsText.textContent = "GPS LOCKED";
+          if (demoActive) return;
+          gpsBadge.classList.add("locked");
+          gpsLabel.textContent = "GPS LOCK";
 
           const { latitude, longitude, speed, accuracy } = pos.coords;
-          if (accuracy) accText.textContent = `ACC: ${Math.round(accuracy)} m`;
+          if (accuracy) gpsAcc.textContent = `ACC ${Math.round(accuracy)}m`;
 
-          let kmh = 0;
-          if (typeof speed === "number" && !Number.isNaN(speed) && speed >= 0) {
-            kmh = speed * 3.6;
-          }
+          let kmh = typeof speed === "number" && !Number.isNaN(speed) && speed >= 0 ? speed * 3.6 : 0;
 
-          if (lastCoords && (!accuracy || accuracy <= 35)) {
-            const stepKm = haversineKm(lastCoords.latitude, lastCoords.longitude, latitude, longitude);
-            if (stepKm > 0.003 && kmh > 2) {
-              distanceKm += stepKm;
-            }
+          if (prevPos && (!accuracy || accuracy <= 35)) {
+            const deltaKm = calcDistKm(prevPos.latitude, prevPos.longitude, latitude, longitude);
+            if (deltaKm > 0.003 && kmh > 2) totalKm += deltaKm;
           }
-          lastCoords = { latitude, longitude };
+          prevPos = { latitude, longitude };
 
           if (kmh < 1.5) kmh = 0;
-          renderSpeed(kmh);
+          updateCluster(kmh);
         },
         () => {
-          if (!demoMode) {
-            gpsStatus.classList.remove("active");
-            gpsText.textContent = "GPS SIGNAL LOST";
+          if (!demoActive) {
+            gpsBadge.classList.remove("locked");
+            gpsLabel.textContent = "NO GPS";
           }
         },
         { enableHighAccuracy: true, maximumAge: 1000, timeout: 10000 }
       );
     }
 
-    demoBtn.addEventListener("click", () => {
-      demoMode = !demoMode;
-      demoBtn.classList.toggle("btn-active", demoMode);
-      demoBtn.textContent = demoMode ? "STOP DEMO" : "DEMO TEST";
+    boostBtn.addEventListener("click", () => {
+      demoActive = !demoActive;
+      boostBtn.classList.toggle("btn-on", demoActive);
+      boostBtn.textContent = demoActive ? "STOP BOOST" : "BOOST DEMO";
 
-      if (demoMode) {
-        gpsStatus.classList.add("active");
-        gpsText.textContent = "DEMO SIMULATION";
-        demoTimer = setInterval(() => {
-          demoSpeedKmh += demoDir * 7;
-          if (demoSpeedKmh >= 155) {
-            demoSpeedKmh = 155;
-            demoDir = -1;
-          } else if (demoSpeedKmh <= 0) {
-            demoSpeedKmh = 0;
-            demoDir = 1;
+      if (demoActive) {
+        gpsBadge.classList.add("locked");
+        gpsLabel.textContent = "BOOST SIM";
+        simAccel = 9;
+        demoLoop = setInterval(() => {
+          simSpeed += simAccel;
+          if (simSpeed >= 180) {
+            simSpeed = 180;
+            simAccel = -11;
+          } else if (simSpeed <= 0) {
+            simSpeed = 0;
+            simAccel = 9;
           }
-          renderSpeed(demoSpeedKmh);
-        }, 140);
+          updateCluster(simSpeed);
+        }, 110);
       } else {
-        clearInterval(demoTimer);
-        demoSpeedKmh = 0;
-        renderSpeed(0);
-        gpsStatus.classList.remove("active");
-        gpsText.textContent = "WAITING GPS";
+        clearInterval(demoLoop);
+        simSpeed = 0;
+        updateCluster(0);
+        gpsBadge.classList.remove("locked");
+        gpsLabel.textContent = "NO GPS";
       }
     });
 
     unitBtn.addEventListener("click", () => {
-      useMph = !useMph;
-      unitBadge.textContent = useMph ? "MPH" : "KM/H";
-      maxUnit.textContent = useMph ? "MPH" : "KM/H";
-      unitBtn.textContent = useMph ? "SWITCH KM/H" : "SWITCH MPH";
-      renderSpeed(demoMode ? demoSpeedKmh : 0);
+      isMph = !isMph;
+      unitTag.textContent = isMph ? "MPH" : "KM/H";
+      topUnit.textContent = isMph ? "MPH" : "KM/H";
+      updateCluster(demoActive ? simSpeed : 0);
     });
 
     hudBtn.addEventListener("click", () => {
       document.body.classList.toggle("hud-mode");
-      hudBtn.classList.toggle("btn-active");
+      hudBtn.classList.toggle("btn-on");
     });
 
     resetBtn.addEventListener("click", () => {
-      maxSpeedKmh = 0;
-      distanceKm = 0;
-      lastCoords = null;
-      startTime = Date.now();
-      renderSpeed(0);
-      timeDisplay.textContent = "00:00";
+      topSpeedKmh = 0;
+      totalKm = 0;
+      prevPos = null;
+      runStart = Date.now();
+      updateCluster(0);
+      timeVal.textContent = "00:00";
     });
 
-    requestWakeLock();
+    keepScreenAwake();
   </script>
 </body>
 </html>
